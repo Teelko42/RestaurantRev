@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bella Vista — Reservation Assistant</title>
+  <meta name="color-scheme" content="light" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       Application shell — centered on a soft neutral canvas.
+       Grid areas: rail / topbar / shortcuts / chat / details.
+       Panes collapse into drawers + sheets on narrower viewports.
+       ===================================================================== -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- ---------------- Dark utility rail (primary anchor) -------------- -->
+    <nav class="rail" aria-label="Primary navigation">
+      <a class="rail-brand" href="/" aria-label="Bella Vista home">
+        <span class="rail-monogram" aria-hidden="true">BV</span>
+      </a>
+
+      <div class="rail-group" role="group" aria-label="Sections">
+        <button type="button" class="rail-btn is-active" data-rail="chat" aria-current="page" title="Conversation">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 3.5V5Z"/></svg>
+          <span class="sr-only">Conversation</span>
+        </button>
+        <button type="button" class="rail-btn" data-rail="saved" title="My reservations">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M7 4h10v16l-5-3.5L7 20V4Z"/></svg>
+          <span class="rail-badge" id="rail-saved-badge" hidden></span>
+          <span class="sr-only">My reservations</span>
+        </button>
+        <button type="button" class="rail-btn" data-rail="help" title="What you can ask">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.4 2-2.4 3.6"/><path d="M12 17h.01"/></svg>
+          <span class="sr-only">What you can ask</span>
+        </button>
+      </div>
+
+      <button type="button" class="rail-btn rail-bottom" data-rail="start-over" title="Start over">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.6 5.9"/><path d="M4 20v-5h5"/></svg>
+        <span class="sr-only">Start over</span>
+      </button>
+    </nav>
+
+    <!-- ---------------- Top bar ----------------------------------------- -->
+    <header class="topbar" role="banner">
+      <button type="button" class="topbar-icon only-narrow-shortcuts" data-open="shortcuts" aria-label="Open quick starts" aria-haspopup="dialog" aria-expanded="false" title="Quick starts">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="topbar-brand">
+        <span class="wordmark">Bella&nbsp;Vista</span>
+        <span class="topbar-sub">Reservations</span>
+      </div>
+
+      <p class="topbar-hours" aria-hidden="false">Tue–Sun · 5:00–10:00&nbsp;PM · last seating 9:30&nbsp;PM</p>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost only-narrow-details" data-open="details" aria-label="Open reservation details" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6V3Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          <span class="btn-label">Details</span>
+        </button>
+        <button type="button" class="btn btn-ghost" data-rail="help" aria-label="What you can ask">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.4 2-2.4 3.6"/><path d="M12 17h.01"/></svg>
+          <span class="btn-label">Help</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="start-over-btn" data-rail="start-over">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.6 5.9"/><path d="M4 20v-5h5"/></svg>
+          <span class="btn-label">Start over</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ---------------- Quick-start / session pane ---------------------- -->
+    <aside class="shortcuts" id="shortcuts-pane" aria-label="Reservation tools" tabindex="-1">
+      <div class="pane-head">
+        <h2 class="pane-title" id="shortcuts-title">Plan your visit</h2>
+        <button type="button" class="sheet-close only-overlay" data-close="shortcuts" aria-label="Close panel">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Reservation tools">
+        <button type="button" class="tab is-active" role="tab" id="tab-plan" data-tab="plan"
+                aria-selected="true" aria-controls="panel-plan">Plan</button>
+        <button type="button" class="tab" role="tab" id="tab-saved" data-tab="saved"
+                aria-selected="false" aria-controls="panel-saved" tabindex="-1">
+          My reservations <span class="tab-count" id="saved-count" hidden>0</span>
+        </button>
+      </div>
+
+      <!-- Plan tab -->
+      <div class="tab-panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="0">
+      <p class="pane-help pane-help-inset">What would you like to do?</p>
+
+      <div class="shortcut-list" role="list">
+        <button type="button" class="shortcut" role="listitem" data-send="Book a table">
+          <span class="shortcut-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="ico" focusable="false"><path d="M4 8h16M4 8V6h16v2M4 8v11h16V8"/><path d="M9 12h6"/></svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">Book a table</span>
+            <span class="shortcut-desc">Find an available date and time</span>
+          </span>
+        </button>
+
+        <button type="button" class="shortcut" role="listitem" data-send="I'd like to change a reservation">
+          <span class="shortcut-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="ico" focusable="false"><path d="M4 20l4-1 9.5-9.5a2 2 0 0 0-2.8-2.8L5.2 15 4 20Z"/><path d="M13.5 7.5l3 3"/></svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">Change a reservation</span>
+            <span class="shortcut-desc">Use your confirmation code or name and date</span>
+          </span>
+        </button>
+
+        <button type="button" class="shortcut" role="listitem" data-send="I'd like to cancel a reservation">
+          <span class="shortcut-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="ico" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7"/></svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">Cancel a reservation</span>
+            <span class="shortcut-desc">We'll confirm before cancelling</span>
+          </span>
+        </button>
+
+        <button type="button" class="shortcut" role="listitem" data-send="What can I ask?">
+          <span class="shortcut-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="ico" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 1.9-2.3 3.4"/><path d="M12 16.5h.01"/></svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">What can I ask?</span>
+            <span class="shortcut-desc">Reservations only — here's the scope</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Current request progress -->
+      <section class="progress-block" id="progress-block" hidden aria-label="Current request">
+        <h3 class="block-title">Current request</h3>
+        <ul class="progress-list" id="progress-list">
+          <li data-field="party"><span class="prog-mark" aria-hidden="true"></span><span class="prog-label">Party size</span><span class="prog-val">—</span></li>
+          <li data-field="date"><span class="prog-mark" aria-hidden="true"></span><span class="prog-label">Date</span><span class="prog-val">—</span></li>
+          <li data-field="time"><span class="prog-mark" aria-hidden="true"></span><span class="prog-label">Time</span><span class="prog-val">—</span></li>
+          <li data-field="guest_name"><span class="prog-mark" aria-hidden="true"></span><span class="prog-label">Guest name</span><span class="prog-val">—</span></li>
+          <li data-field="phone"><span class="prog-mark" aria-hidden="true"></span><span class="prog-label">Phone</span><span class="prog-val">—</span></li>
+        </ul>
+      </section>
+
+      <!-- Restaurant basics -->
+      <section class="basics-block" id="basics-block" aria-label="Restaurant basics">
+        <h3 class="block-title">The basics</h3>
+        <ul class="basics-list">
+          <li><span>Open</span><strong>Tue–Sun</strong></li>
+          <li><span>Hours</span><strong>5:00–10:00&nbsp;PM</strong></li>
+          <li><span>Closed</span><strong>Mondays</strong></li>
+          <li><span>Online parties</span><strong>1–8 guests</strong></li>
+          <li><span>Last seating</span><strong>9:30&nbsp;PM</strong></li>
+        </ul>
+      </section>
+      </div><!-- /panel-plan -->
+
+      <!-- My reservations tab -->
+      <div class="tab-panel" id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" tabindex="0" hidden>
+        <div class="saved-head">
+          <p class="pane-help pane-help-inset">Reservations you've booked in this browser.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="saved-refresh">
+            <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.6 5.9"/><path d="M4 20v-5h5"/></svg>
+            <span class="btn-label">Refresh</span>
+          </button>
+        </div>
+
+        <div class="saved-empty" id="saved-empty">
+          <svg viewBox="0 0 24 24" class="empty-ico" aria-hidden="true" focusable="false"><path d="M7 4h10v16l-5-3.5L7 20V4Z"/></svg>
+          <p>No saved reservations yet.</p>
+          <p class="saved-empty-sub">Once you book, your reservations appear here for quick lookup.</p>
+        </div>
+
+        <div class="saved-list" id="saved-list" role="list"></div>
+
+        <p class="saved-note" id="saved-note" hidden>
+          Saved on this device only. Removing one here just clears it from this list — it does not cancel the booking.
+        </p>
+      </div><!-- /panel-saved -->
+    </aside>
+
+    <!-- ---------------- Chat pane (focal point) ------------------------- -->
+    <main class="chat" aria-label="Reservation conversation">
+      <div class="chat-header">
+        <span class="assistant-avatar" aria-hidden="true">BV</span>
+        <div class="chat-id">
+          <h1 class="chat-title">Bella Vista Reservation Assistant</h1>
+          <p class="chat-status" id="chat-status">
+            <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Ready to help</span>
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost chat-details-toggle only-narrow-details" data-open="details" aria-label="Open reservation details" aria-haspopup="dialog" aria-expanded="false">
+          <span class="btn-label">Details</span>
+        </button>
+      </div>
+
+      <section class="transcript-wrap">
+        <ol id="transcript" class="transcript" role="log" aria-live="off" aria-label="Conversation messages">
+          <!-- messages + cards appended by app.js -->
+        </ol>
+        <button type="button" id="jump-latest" class="jump-latest" hidden aria-label="Jump to latest message">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          <span>Jump to latest</span>
+        </button>
+      </section>
+
+      <div id="typing" class="typing" hidden aria-hidden="true">
+        <span class="typing-avatar" aria-hidden="true">BV</span>
+        <span class="typing-bubble">
+          <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+        </span>
+      </div>
+
+      <div id="quick-replies" class="quick-replies" role="group" aria-label="Suggested replies" hidden></div>
+
+      <form id="composer" class="composer" novalidate>
+        <label for="message-input" class="sr-only">Type your message. Press Enter to send, Shift plus Enter for a new line.</label>
+        <textarea
+          id="message-input"
+          class="composer-input"
+          name="message"
+          placeholder="Type your message…"
+          rows="1"
+          maxlength="2000"
+          autocomplete="off"
+          spellcheck="true"
+          aria-required="true"
+        ></textarea>
+        <button type="submit" id="send-button" class="composer-send" aria-label="Send message" disabled>
+          <span class="send-label">Send</span>
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+    </main>
+
+    <!-- ---------------- Reservation details pane ------------------------ -->
+    <aside class="details" id="details-pane" aria-label="Reservation details" tabindex="-1">
+      <div class="pane-head">
+        <span class="details-mark" aria-hidden="true">BV</span>
+        <h2 class="pane-title">Reservation details</h2>
+        <span class="status-badge" id="details-status" data-status="ready">Not started</span>
+        <button type="button" class="sheet-close only-overlay" data-close="details" aria-label="Close reservation details">
+          <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="details-body">
+        <!-- Empty state -->
+        <div class="details-empty" id="details-empty">
+          <p class="empty-lead">Your reservation details will appear here as we chat.</p>
+          <ul class="empty-checklist">
+            <li>Party size</li>
+            <li>Date &amp; time</li>
+            <li>Guest name &amp; phone</li>
+            <li>Any special requests</li>
+          </ul>
+        </div>
+
+        <!-- Populated sections -->
+        <div class="details-filled" id="details-filled" hidden>
+          <section class="detail-section">
+            <h3 class="detail-heading">Visit</h3>
+            <dl class="detail-grid">
+              <div><dt>Date</dt><dd id="d-date">—</dd></div>
+              <div><dt>Time</dt><dd id="d-time">—</dd></div>
+              <div><dt>Party</dt><dd id="d-party">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-section">
+            <h3 class="detail-heading">Guest</h3>
+            <dl class="detail-grid">
+              <div><dt>Name</dt><dd id="d-name">—</dd></div>
+              <div><dt>Phone</dt><dd id="d-phone">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-section" id="d-requests-section" hidden>
+            <h3 class="detail-heading">Special requests</h3>
+            <div class="chip-row" id="d-requests"></div>
+            <p class="request-note">Requests, not guarantees.</p>
+          </section>
+
+          <section class="detail-section confirm-section" id="d-confirm-section" hidden>
+            <h3 class="detail-heading">Confirmation</h3>
+            <div class="code-row">
+              <code class="code-badge" id="d-code" tabindex="0">—</code>
+              <button type="button" class="btn btn-ghost btn-copy" id="d-copy" aria-label="Copy confirmation code">
+                <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+                <span class="btn-label">Copy</span>
+              </button>
+            </div>
+            <p class="confirm-status" id="d-confirm-status"></p>
+          </section>
+        </div>
+
+        <!-- Session actions (shown when valid) -->
+        <div class="details-actions" id="details-actions" hidden>
+          <button type="button" class="btn btn-soft" data-send="I'd like to modify my reservation" id="d-modify">Modify reservation</button>
+          <button type="button" class="btn btn-soft btn-danger-soft" data-send="I'd like to cancel my reservation" id="d-cancel">Cancel reservation</button>
+        </div>
+
+        <!-- Restaurant info -->
+        <section class="detail-section info-section" id="restaurant-info">
+          <h3 class="detail-heading">Restaurant information</h3>
+          <ul class="info-list">
+            <li>Tue–Sun, 5:00–10:00&nbsp;PM</li>
+            <li>Closed Mondays</li>
+            <li>Online parties of 1–8</li>
+            <li>Larger parties or other questions: please call the restaurant directly.</li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Shared scrim for drawers / sheets -->
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- Polite live region: only new assistant messages are announced here -->
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <!-- Assertive status region for copy success / processing -->
+  <div id="live-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Start-over confirmation dialog (only when work would be discarded) -->
+  <div class="dialog-backdrop" id="confirm-backdrop" hidden>
+    <div class="dialog" id="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+      <h2 class="dialog-title" id="confirm-title">Start a new conversation?</h2>
+      <p class="dialog-desc" id="confirm-desc">This clears the current chat and any details collected so far. It will not cancel an existing reservation.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-keep">Keep chatting</button>
+        <button type="button" class="btn btn-primary" id="confirm-reset">Start over</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

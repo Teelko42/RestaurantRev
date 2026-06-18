@@ -1,0 +1,10 @@
+# Bella Vista Reservation Agent — runtime dependencies
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+# The conversation agent uses the official OpenAI SDK (Responses API).
+openai>=1.60
+# Loads the local .env (OPENAI_API_KEY etc.) server-side.
+python-dotenv>=1.0
+# zoneinfo on Windows has no IANA tz database bundled; tzdata provides it.
+tzdata>=2024.1

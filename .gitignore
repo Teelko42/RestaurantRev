@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime database & local data (DB must not be committed)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite3
+!data/.gitkeep
+
+# Environment / secrets
+.env
+.env.local
+
+# ClaudeTrees orchestration scaffolding (not product)
+.claudetrees/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Claude Code tooling (local)
+.claude/
+
+# Runtime logs
+*.log

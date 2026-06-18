@@ -1,0 +1,5 @@
+# Bella Vista Reservation Agent — development/test dependencies
+-r requirements.txt
+pytest>=8.0
+# httpx powers Starlette/FastAPI TestClient used in the API and e2e tests.
+httpx>=0.27
